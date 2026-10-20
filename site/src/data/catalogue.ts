@@ -92,8 +92,15 @@ export const BRAND_ORDER = [
   'Verizon', 'MediaTek', 'Realtek', 'Amlogic', 'Google', 'AOSP', 'Third party',
 ];
 
+/** Brands of BRAND_ORDER that make neither televisions nor boxes. */
+const NOT_MAKERS = new Set(['MediaTek', 'Realtek', 'Amlogic', 'Google', 'AOSP', 'Third party']);
+
 export const brandName = (brand: string, lang: Lang) =>
   brand === 'AOSP' ? 'Android (AOSP)' : brand === 'Third party' ? (lang === 'fr' ? 'Éditeurs tiers' : 'Third-party apps') : brand;
+
+/** "A, B and C", without the serial comma, like the rest of the English pages. */
+export const listOf = (items: string[], lang: Lang) =>
+  new Intl.ListFormat(lang === 'fr' ? 'fr' : 'en-GB', { type: 'conjunction' }).format(items);
 
 export function catalogue(lang: Lang) {
   const fr = lang === 'fr';
@@ -129,7 +136,11 @@ export function catalogue(lang: Lang) {
   /** The profile that selects this package; none for an untested entry that others have not confirmed. */
   const profileOf = (e: PackageEntry) =>
     e.tested || e.confirmations > 0 ? profiles.find((p) => p.categories.includes(e.category)) : undefined;
-  return { entries, protectedPackages, categories, profiles, profileOf };
+  /** TV and box makers that have entries, in display order. */
+  const makers = BRAND_ORDER.filter((b) => !NOT_MAKERS.has(b) && entries.some((e) => e.brand === b));
+  /** Makers none of whose entries TV Slim has tried. */
+  const untestedMakers = makers.filter((b) => entries.every((e) => e.brand !== b || !e.tested));
+  return { entries, protectedPackages, categories, profiles, profileOf, makers, untestedMakers };
 }
 
 /** Every package id that gets a page: entries and protected packages. */

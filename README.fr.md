@@ -115,10 +115,16 @@ cliquez sur **Appliquer**.
   débogage réseau : téléviseurs (TCL, Philips, Sony, Hisense, Sharp, Toshiba, Grundig, Haier,
   Panasonic…) et box (NVIDIA Shield TV, Xiaomi Mi Box, Freebox, boîtiers Google TV…). TV Slim
   reconnaît le fabricant et affiche son logo.
-- **Le catalogue** décrit les paquets de Google TV et d'Android TV, et ceux de TCL, Philips, NVIDIA et
-  Xiaomi — et de Sony, pas encore éprouvés. Il se parcourt, paquet par paquet, sur
-  [tvslim.app/fr/packages](https://tvslim.app/fr/packages/). Sur les autres marques, les paquets que TV Slim ne connaît pas encore sont listés à part,
-  sans rien proposer d'en faire, et *Proposer au catalogue* envoie leur inventaire en quelques clics.
+- **Le catalogue** décrit les paquets de Google TV et d'Android TV, et ceux de TCL, Philips, Sony,
+  NVIDIA, Xiaomi, Hisense, Changhong, Skyworth, Panasonic, XGIMI, OnePlus et de quelques autres
+  fabricants. Il se parcourt, paquet par paquet, sur
+  [tvslim.app/fr/packages](https://tvslim.app/fr/packages/). Beaucoup de ses entrées, dont toutes
+  celles de Philips, de Sony et de Hisense, n'ont jamais été essayées par TV Slim lui-même : décrites
+  d'après des inventaires ou des listes publiées par d'autres
+  ([NOTICE-CATALOGUE.md](NOTICE-CATALOGUE.md)), elles sont marquées *Non éprouvé* ou *Confirmé par
+  d'autres*. Sur les autres marques, les paquets que TV Slim ne connaît pas encore sont listés à
+  part, sans rien proposer d'en faire, et *Proposer au catalogue* envoie leur inventaire en quelques
+  clics.
 - **Éprouvé** sur un TCL Smart TV Pro (65C89K, Google TV, Android 14) et un NVIDIA Shield TV.
 - **Côté PC** : Windows 10 ou 11, 64 bits. **Côté téléphone** : Android 8 ou plus récent. L'un ou
   l'autre sur le même réseau local que le téléviseur.
@@ -151,8 +157,10 @@ cliquez sur **Appliquer**.
   services sensibles déclarés, mémoire et stockage — pour enrichir le catalogue. Quand certains
   viennent du constructeur, *Proposer au catalogue* l'exporte, puis ouvre
   [un formulaire GitHub](https://github.com/jolabs40/TVSlim/issues/new?template=nouvel-appareil.yml)
-  pour l'envoyer. Un paquet décrit d'après un tel envoi est marqué *non éprouvé* : aucun profil ne
-  le coche.
+  pour l'envoyer. Un paquet décrit d'après un tel envoi, ou d'après des listes publiées par d'autres,
+  est marqué *Non éprouvé* : aucun profil ne le coche. Quelques-uns sont marqués *Confirmé par
+  d'autres* à la place : publicité, télémétrie ou mode démo au risque nul ou faible, désactivés dans
+  les listes de trois modèles ou plus, sans qu'aucune ne les garde. Leur profil, lui, les coche.
 - **Applications** — chaque application du menu et chaque application que vous avez installée, avec
   son vrai nom et son icône : l'ouvrir sur le téléviseur, forcer son arrêt, la désactiver ou la
   réactiver (selon les mêmes règles que l'onglet Paquets), ou désinstaller une application que vous

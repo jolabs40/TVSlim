@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Risk from '../components/Risk.astro';
-import { catalogue, brandName, BRAND_ORDER } from '../data/catalogue';
+import { catalogue, brandName, listOf, BRAND_ORDER } from '../data/catalogue';
 import { path, ISSUE_DEVICE, type Lang } from '../site';
 
 interface Props {
@@ -17,11 +17,13 @@ const byBrand = BRAND_ORDER.map((b) => ({
 const protectedPackages = [...cat.protectedPackages].sort(
   (a, b) => BRAND_ORDER.indexOf(a.brand) - BRAND_ORDER.indexOf(b.brand) || a.packageName.localeCompare(b.packageName),
 );
+// A search result shows about 160 characters: the first makers only.
+const someMakers = cat.makers.length > 6 ? `${cat.makers.slice(0, 6).join(', ')}…` : listOf(cat.makers, lang);
 
 const t = fr
   ? {
       title: 'Paquets Android TV et Google TV : à quoi ils servent, peut-on les désactiver ? | TV Slim',
-      description: `${cat.entries.length} paquets d’Android TV, de Google TV, de TCL, Philips, Sony, NVIDIA et Xiaomi décrits, avec leur niveau de risque et leurs effets de bord, et ${cat.protectedPackages.length} paquets à ne jamais désactiver.`,
+      description: `${cat.entries.length} paquets d’Android TV, de Google TV et de ${cat.makers.length} fabricants (${someMakers}) décrits, avec leur niveau de risque et leurs effets de bord, et ${cat.protectedPackages.length} paquets à ne jamais désactiver.`,
       h1: 'Les paquets d’Android TV et de Google TV',
       lede: `Ce que fait chaque paquet, ce que coûte sa désactivation, et ceux auxquels il ne faut jamais toucher. ${cat.entries.length} paquets décrits, ${cat.protectedPackages.length} protégés : le catalogue même de TV Slim.`,
       legend: 'Le niveau de risque dit ce qu’on perd en désactivant le paquet. « Non éprouvé » : décrit d’après un inventaire ou des listes publiées par d’autres, sans avoir été essayé par TV Slim — aucun profil de TV Slim ne le coche. « Confirmé par d’autres » : non éprouvé non plus, mais désactivé sur trois modèles ou plus dans ces listes, sans qu’aucune ne le garde — le profil peut le cocher.',
@@ -39,7 +41,7 @@ const t = fr
     }
   : {
       title: 'Android TV & Google TV packages: what they do, can you disable them? | TV Slim',
-      description: `${cat.entries.length} Android TV, Google TV, TCL, Philips, Sony, NVIDIA and Xiaomi packages described, with their risk level and side effects, and ${cat.protectedPackages.length} packages you must never disable.`,
+      description: `${cat.entries.length} packages of Android TV, Google TV and ${cat.makers.length} makers (${someMakers}) described, with their risk level and side effects, and ${cat.protectedPackages.length} packages you must never disable.`,
       h1: 'Android TV and Google TV packages',
       lede: `What each package does, what disabling it costs, and the ones you must never touch. ${cat.entries.length} packages described, ${cat.protectedPackages.length} protected: TV Slim’s own catalogue.`,
       legend: 'The risk level says what you lose by disabling the package. “Not tested”: described from an inventory or from lists others published, without TV Slim having tried it — no TV Slim profile selects it. “Confirmed by others”: not tested either, but disabled on three models or more in those lists, none of them keeping it — its profile may select it.',

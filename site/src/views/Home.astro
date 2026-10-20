@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import DownloadButtons from '../components/DownloadButtons.astro';
 import Risk from '../components/Risk.astro';
-import { catalogue, brandName } from '../data/catalogue';
+import { catalogue, brandName, listOf } from '../data/catalogue';
 import { path, url, REPO, KOFI, OG_IMAGE, SITE, STARTLIGHT, type Lang } from '../site';
 import { ORG_ID } from '../site';
 import televisionShot from '../../../docs/captures/tv-slim-windows-television.png';
@@ -18,6 +18,11 @@ const { lang } = Astro.props;
 const fr = lang === 'fr';
 const cat = catalogue(lang);
 const brands = new Set([...cat.entries.map((e) => e.brand), ...cat.protectedPackages.map((p) => p.brand)]);
+const tested = cat.entries.filter((e) => e.tested).length;
+const untested = cat.entries.length - tested;
+const confirmed = cat.entries.filter((e) => e.confirmations > 0).length;
+const makers = listOf(cat.makers, lang);
+const untestedMakers = listOf(cat.untestedMakers.slice(0, 3), lang);
 const samples = ['com.tcl.waterfall.overseas', 'com.google.android.apps.tv.launcherx', 'com.sony.dtv.promos']
   .map((id) => cat.entries.find((e) => e.packageName === id))
   .filter((e) => e !== undefined);
@@ -65,7 +70,7 @@ const t = fr
       compat: [
         ['Téléviseurs et box', 'TCL, Philips, Sony, Hisense, Sharp, Toshiba, Grundig, Haier, Panasonic… et les box NVIDIA Shield TV, Xiaomi Mi Box, Freebox, boîtiers Google TV. TV Slim reconnaît le fabricant et affiche son logo.'],
         ['Éprouvé', 'Sur un TCL Smart TV Pro (65C89K, Google TV, Android 14) et un NVIDIA Shield TV.'],
-        ['Le catalogue', 'Google TV et Android TV, TCL, Philips, NVIDIA et Xiaomi ; Sony, pas encore éprouvé. Les paquets inconnus sont listés à part, et « Proposer au catalogue » envoie leur inventaire.'],
+        ['Le catalogue', `Les paquets de Google TV et d’Android TV, et ceux de ${cat.makers.length} fabricants : ${makers}. TV Slim en a essayé ${tested} lui-même. Les ${untested} autres${untestedMakers ? `, dont tous ceux de ${untestedMakers},` : ''} sont « non éprouvés » : décrits d’après des inventaires ou des listes publiées par d’autres. Parmi eux, un profil ne coche que les ${confirmed} « confirmés par d’autres ». Les paquets inconnus sont listés à part, et « Proposer au catalogue » envoie leur inventaire.`],
         ['De quoi le piloter', 'Un PC Windows 10 ou 11 (64 bits), ou un téléphone Android 8 ou plus récent, sur le même réseau que le téléviseur.'],
       ],
       slEyebrow: 'Du même auteur',
@@ -119,7 +124,7 @@ const t = fr
       compat: [
         ['Smart TVs and boxes', 'TCL, Philips, Sony, Hisense, Sharp, Toshiba, Grundig, Haier, Panasonic… and the NVIDIA Shield TV, Xiaomi Mi Box, Freebox and Google TV streamers. TV Slim recognises the maker and shows its logo.'],
         ['Tested', 'On a TCL Smart TV Pro (65C89K, Google TV, Android 14) and an NVIDIA Shield TV.'],
-        ['The catalogue', 'Google TV and Android TV, TCL, Philips, NVIDIA and Xiaomi; Sony, not tested yet. Unknown packages are listed apart, and “Propose to the catalogue” sends their inventory.'],
+        ['The catalogue', `The packages of Google TV and Android TV, and those of ${cat.makers.length} makers: ${makers}. TV Slim has tried ${tested} of them itself. The other ${untested}${untestedMakers ? `, every ${untestedMakers} one among them,` : ''} are “not tested”: described from inventories or from lists others published. Of those, profiles only select the ${confirmed} “confirmed by others”. Unknown packages are listed apart, and “Propose to the catalogue” sends their inventory.`],
         ['What drives it', 'A Windows 10 or 11 PC (64-bit), or an Android 8+ phone, on the same network as the TV.'],
       ],
       slEyebrow: 'By the same author',

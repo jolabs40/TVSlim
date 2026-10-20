@@ -111,10 +111,14 @@ pick a profile and click **Apply**.
   Shield TV, Xiaomi Mi Box, Freebox, Google TV streamers…). TV Slim recognises the maker and shows
   its logo.
 - **The catalogue** describes the packages of Google TV and Android TV, and those of TCL, Philips,
-  NVIDIA and Xiaomi — and of Sony, not tested yet. Browse it, package by package, on
-  [tvslim.app/packages](https://tvslim.app/packages/). On other makes, the packages TV Slim does not know yet are listed apart, with
-  nothing offered to do about them, and *Propose to the catalogue* sends their inventory in a few
-  clicks.
+  Sony, NVIDIA, Xiaomi, Hisense, Changhong, Skyworth, Panasonic, XGIMI, OnePlus and a few more
+  makers. Browse it, package by package, on
+  [tvslim.app/packages](https://tvslim.app/packages/). Many of its entries, every Philips, Sony and
+  Hisense one among them, have never been tried by TV Slim itself: described from inventories or
+  from lists others published ([NOTICE-CATALOGUE.md](NOTICE-CATALOGUE.md)), they are marked *Not
+  tested* or *Confirmed by others*. On other makes, the packages TV Slim does not know yet are
+  listed apart, with nothing offered to do about them, and *Propose to the catalogue* sends their
+  inventory in a few clicks.
 - **Tested** on a TCL Smart TV Pro (65C89K, Google TV, Android 14) and an NVIDIA Shield TV.
 - **On the PC**: Windows 10 or 11, 64-bit. **On the phone**: Android 8 or later. Either one on the
   same local network as the TV.
@@ -144,7 +148,10 @@ pick a profile and click **Apply**.
   declared services, memory and storage — to help grow the catalogue. When some come from the
   maker, *Propose to the catalogue* exports it, then opens
   [a GitHub form](https://github.com/jolabs40/TVSlim/issues/new?template=nouvel-appareil.yml) to
-  send it. A package described from such a report is marked *not tested*: no profile selects it.
+  send it. A package described from such a report, or from lists others published, is marked *Not
+  tested*: no profile selects it. A few are marked *Confirmed by others* instead: ads, telemetry or
+  store demo with little or no risk, disabled in the lists of three models or more and kept in
+  none. Their profile does select those.
 - **Apps** — every app in the menu and every app you installed, with its real name and icon: open it
   on the TV, force-stop it, disable or re-enable it (under the same rules as the Packages tab), or
   uninstall an app you installed yourself. Android gives neither names nor icons through ADB: a small
