@@ -60,15 +60,25 @@ const PREFIXES: [RegExp, string][] = [
   [/^com\.nvidia\./, 'NVIDIA'],
   [/^com\.sony\./, 'Sony'],
   [/^com\.mediatek\./, 'MediaTek'],
-  [/^com\.xiaomi\.|^mitv\.|^com\.mitv\./, 'Xiaomi'],
+  [/^com\.realtek\./, 'Realtek'],
+  [/^com\.droidlogic\./, 'Amlogic'],
+  [/^com\.xiaomi\.|^mitv\.|^com\.mitv\.|^com\.mi\.|^com\.miui\.|^com\.duokan\./, 'Xiaomi'],
+  [/^com\.hisense\.|^com\.vt\.|^com\.vidaa\.|^net\.vidaatv\./, 'Hisense'],
+  [/^com\.homwee\./, 'Changhong'],
+  [/^com\.smartdevice\./i, 'Skyworth'],
+  [/^com\.xgimi\./, 'XGIMI'],
+  [/^com\.panasonic\./, 'Panasonic'],
   [/^com\.google\./, 'Google'],
   [/^com\.android\.|^android$/, 'AOSP'],
 ];
 
 export const brandOf = (packageName: string) => PREFIXES.find(([re]) => re.test(packageName))?.[1] ?? 'Third party';
 
-/** Display order: device makers first, Android and third parties last. */
-export const BRAND_ORDER = ['TCL', 'Philips', 'Sony', 'NVIDIA', 'Xiaomi', 'MediaTek', 'Google', 'AOSP', 'Third party'];
+/** Display order: device makers first, Android and third parties last. A brand missing here is left off the package list. */
+export const BRAND_ORDER = [
+  'TCL', 'Philips', 'Sony', 'NVIDIA', 'Xiaomi', 'Hisense', 'Changhong', 'Skyworth', 'Panasonic', 'XGIMI', 'SCBC',
+  'MOKA', 'JVC', 'MediaTek', 'Realtek', 'Amlogic', 'Google', 'AOSP', 'Third party',
+];
 
 export const brandName = (brand: string, lang: Lang) =>
   brand === 'AOSP' ? 'Android (AOSP)' : brand === 'Third party' ? (lang === 'fr' ? 'Éditeurs tiers' : 'Third-party apps') : brand;

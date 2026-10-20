@@ -34,8 +34,8 @@ data class PackageEntry(
     /** True for home screen packages, which require a third-party launcher to be installed. */
     @SerialName("requiertLauncherTiers") val requiresThirdPartyLauncher: Boolean = false,
     /**
-     * False for an entry described from a submitted inventory, never disabled on a real device: it can be
-     * disabled individually but is never checked by a profile.
+     * False for an entry described from someone else's work (a submitted inventory, a published list) and never
+     * disabled by TV Slim: it can be disabled individually but is never checked by a profile.
      */
     @SerialName("eprouve") val tested: Boolean = true,
 )

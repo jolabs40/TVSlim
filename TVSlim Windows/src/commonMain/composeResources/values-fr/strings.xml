@@ -95,7 +95,7 @@
     <string name="packages_requires_launcher">Exige qu'un launcher tiers soit installé d'abord.</string>
     <string name="packages_untested">Non éprouvé</string>
     <string name="packages_device_app_detail">Application de cet appareil, absente du catalogue : TV Slim n'en connaît ni le rôle ni ce que coûte sa désactivation. Aucun profil ne la coche, et elle se réactive depuis le journal.</string>
-    <string name="packages_untested_detail">Non éprouvé : décrit d'après un inventaire envoyé, sans qu'on ait vu ce que coûte sa désactivation. Aucun profil ne le coche.</string>
+    <string name="packages_untested_detail">Non éprouvé : décrit d'après un inventaire ou des listes publiées par d'autres, jamais essayé par TV Slim. Aucun profil ne le coche.</string>
     <string name="state_enabled">Actif</string>
     <string name="state_disabled">Désactivé</string>
     <string name="risk_none">Aucun</string>

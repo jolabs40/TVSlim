@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Untested entries, described from a submitted inventory without seeing what disabling them breaks. They can be
+ * Untested entries, described from others' inventories or lists without TV Slim having tried them. They can be
  * disabled one by one, but no profile selects them.
  */
 class UntestedEntriesTest {

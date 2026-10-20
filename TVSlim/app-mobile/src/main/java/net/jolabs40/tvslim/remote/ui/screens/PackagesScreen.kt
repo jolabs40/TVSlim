@@ -272,7 +272,7 @@ private fun PackageView(line: PackageRow, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // Described from a submitted inventory: checked by hand only, never by a profile.
+            // Described from others' reports: checked by hand only, never by a profile.
             if (!line.entry.tested) {
                 Text(
                     text = stringResource(R.string.packages_untested),

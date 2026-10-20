@@ -380,7 +380,7 @@ private fun PackageView(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                // Described from a submitted inventory: no profile selects it, and the detail pane says why.
+                // Described from others' reports: no profile selects it, and the detail pane says why.
                 if (!line.entry.tested) {
                     Text(
                         text = stringResource(Res.string.packages_untested),
