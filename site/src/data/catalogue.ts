@@ -68,6 +68,7 @@ const PREFIXES: [RegExp, string][] = [
   [/^com\.smartdevice\./i, 'Skyworth'],
   [/^com\.xgimi\./, 'XGIMI'],
   [/^com\.panasonic\./, 'Panasonic'],
+  [/^com\.heytap\.|^com\.oneplus\.|^oneplus\./, 'OnePlus'],
   [/^com\.google\./, 'Google'],
   [/^com\.android\.|^android$/, 'AOSP'],
 ];
@@ -76,8 +77,8 @@ export const brandOf = (packageName: string) => PREFIXES.find(([re]) => re.test(
 
 /** Display order: device makers first, Android and third parties last. A brand missing here is left off the package list. */
 export const BRAND_ORDER = [
-  'TCL', 'Philips', 'Sony', 'NVIDIA', 'Xiaomi', 'Hisense', 'Changhong', 'Skyworth', 'Panasonic', 'XGIMI', 'SCBC',
-  'MOKA', 'JVC', 'MediaTek', 'Realtek', 'Amlogic', 'Google', 'AOSP', 'Third party',
+  'TCL', 'Philips', 'Sony', 'NVIDIA', 'Xiaomi', 'Hisense', 'Changhong', 'Skyworth', 'Panasonic', 'XGIMI', 'OnePlus',
+  'SCBC', 'MOKA', 'JVC', 'MediaTek', 'Realtek', 'Amlogic', 'Google', 'AOSP', 'Third party',
 ];
 
 export const brandName = (brand: string, lang: Lang) =>
