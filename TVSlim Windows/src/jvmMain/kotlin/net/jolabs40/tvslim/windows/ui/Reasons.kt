@@ -13,10 +13,13 @@ import net.jolabs40.tvslim.windows.resources.engine_invalid_permission
 import net.jolabs40.tvslim.windows.resources.engine_no_activity
 import net.jolabs40.tvslim.windows.resources.engine_no_launcher
 import net.jolabs40.tvslim.windows.resources.engine_not_user_installed
+import net.jolabs40.tvslim.windows.resources.engine_owns_wifi
 import net.jolabs40.tvslim.windows.resources.engine_permission_not_requested
 import net.jolabs40.tvslim.windows.resources.engine_protected
+import net.jolabs40.tvslim.windows.resources.engine_setup_wizard_kept
 import net.jolabs40.tvslim.windows.resources.engine_unexplained
 import net.jolabs40.tvslim.windows.resources.engine_unknown_appop_mode
+import net.jolabs40.tvslim.windows.resources.engine_wifi_unreadable
 
 /** The engine's reason if there is one, otherwise the TV's raw reply. */
 fun ActionResult.text(): UiMessage = reason?.message() ?: UiMessage.Raw(message)
@@ -27,6 +30,9 @@ fun EngineReason.message(): UiMessage = when (this) {
     EngineReason.AlreadyDisabled -> text(Res.string.engine_already_disabled)
     EngineReason.UnexplainedFailure -> text(Res.string.engine_unexplained)
     EngineReason.NoThirdPartyLauncher -> text(Res.string.engine_no_launcher)
+    EngineReason.OwnsWifiNetwork -> text(Res.string.engine_owns_wifi)
+    EngineReason.WifiOwnersUnreadable -> text(Res.string.engine_wifi_unreadable)
+    EngineReason.SetupWizardKept -> text(Res.string.engine_setup_wizard_kept)
     EngineReason.NoActivity -> text(Res.string.engine_no_activity)
     EngineReason.NotInstalledByUser -> text(Res.string.engine_not_user_installed)
     is EngineReason.Protected -> text(Res.string.engine_protected, protectionReason)

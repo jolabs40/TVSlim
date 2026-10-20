@@ -410,6 +410,9 @@
     <string name="engine_unknown_appop_mode">Mode d\'app-op inconnu : %1$s</string>
     <string name="engine_protected">Paquet protégé : %1$s</string>
     <string name="engine_no_launcher">Aucun launcher tiers installé : le téléviseur démarrerait sur un écran vide.</string>
+    <string name="engine_owns_wifi">Ce paquet a créé le réseau Wi-Fi enregistré du téléviseur : le désactiver supprimerait ce réseau, et le téléviseur se retrouverait hors ligne. Dans les réglages du téléviseur, oubliez le réseau Wi-Fi, puis rejoignez-le ou passez en Ethernet, et recommencez.</string>
+    <string name="engine_wifi_unreadable">Impossible de lire à qui appartiennent les réseaux Wi-Fi enregistrés du téléviseur : ce paquet reste actif, car s\'il en possédait un, le désactiver supprimerait ce réseau et le téléviseur se retrouverait hors ligne. Réessayez dans un instant.</string>
+    <string name="engine_setup_wizard_kept">Conservé, car l\'assistant de configuration Google TV reste actif : sans cet écran d\'accueil, l\'écran de récupération de l\'assistant s\'ouvrirait à la place de votre launcher.</string>
     <string name="engine_permission_not_requested">%1$s ne demande pas %2$s dans son manifeste : rien à accorder.</string>
     <string name="engine_no_activity">Aucune activité à ouvrir.</string>
     <string name="engine_not_user_installed">Ce n\'est pas une application installée : elle ne se désinstalle pas.</string>

@@ -26,7 +26,9 @@ data class ActionResult(
  *  - blocklisted catalogue packages are always refused;
  *  - the stock home screen is not touched until a third-party launcher is installed;
  *  - the declared order is kept so `setupwraith` goes before `launcherx`; otherwise its
- *    priority-1 RecoveryActivity would take over instead of the chosen launcher.
+ *    priority-1 RecoveryActivity would take over instead of the chosen launcher;
+ *  - `setupwraith` stays enabled while it owns a saved Wi-Fi network, or while the owners cannot be
+ *    read, and so do the stock home screens after it in the same batch.
  *
  * The engine does not know which channel the commands go through (local service or ADB). It writes
  * no text either: its refusals are [EngineReason] values that each app words.
@@ -45,6 +47,7 @@ class DebloatEngine(
     ): List<ActionResult> {
         val results = mutableListOf<ActionResult>()
         val toLog = mutableListOf<JournalAction>()
+        var setupWizardKept = false
 
         val toProcess = entries.sortedBy { it.order }
         toProcess.forEachIndexed { index, entry ->
@@ -66,6 +69,17 @@ class DebloatEngine(
                 }
 
                 PackageState.ACTIVE -> Unit
+            }
+
+            // Wi-Fi is read only with the package about to go: the dump takes half a second.
+            val kept = when {
+                entry.packageName == SETUPWRAITH -> wifiRisk()?.also { setupWizardKept = true }
+                setupWizardKept && entry.requiresThirdPartyLauncher -> EngineReason.SetupWizardKept
+                else -> null
+            }
+            if (kept != null) {
+                results += ActionResult(entry.packageName, entry.name, false, reason = kept)
+                return@forEachIndexed
             }
 
             val output = executor.execute("pm disable-user --user 0 ${entry.packageName}")
@@ -329,7 +343,23 @@ class DebloatEngine(
         else -> null
     }
 
+    /**
+     * Why setupwraith must stay enabled, if it must. A network it created would be deleted with it, leaving the TV
+     * offline and out of reach of anything that could re-enable it.
+     */
+    private suspend fun wifiRisk(): EngineReason? {
+        val output = executor.execute(WifiNetworks.COMMAND)
+        val creators = if (output.succeeded) WifiNetworks.creators(output.output) else null
+        return when {
+            creators == null -> EngineReason.WifiOwnersUnreadable
+            SETUPWRAITH in creators -> EngineReason.OwnsWifiNetwork
+            else -> null
+        }
+    }
+
     private companion object {
+        const val SETUPWRAITH = "com.google.android.tungsten.setupwraith"
+
         /** The TV shell takes the line as is, so only a plain identifier is allowed. */
         val IDENTIFIER = Regex("""[A-Za-z0-9_.]+""")
 

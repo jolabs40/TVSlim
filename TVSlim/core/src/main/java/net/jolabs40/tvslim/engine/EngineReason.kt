@@ -30,6 +30,19 @@ sealed interface EngineReason {
     /** The stock home screen cannot be disabled without a third-party launcher: the TV would boot to nothing. */
     data object NoThirdPartyLauncher : EngineReason
 
+    /**
+     * The package created a saved Wi-Fi network. Android deletes an app's networks when it is disabled, so the TV
+     * would go offline and take the ADB connection with it. Forgetting the network and joining it again from the
+     * TV's settings hands it to the system.
+     */
+    data object OwnsWifiNetwork : EngineReason
+
+    /** The owners of the saved Wi-Fi networks could not be read, so the package might own one: refused all the same. */
+    data object WifiOwnersUnreadable : EngineReason
+
+    /** A stock home screen kept because the setup wizard stays enabled: its recovery screen would take over home. */
+    data object SetupWizardKept : EngineReason
+
     /** The app does not request this permission in its manifest, so there is nothing to grant. */
     data class PermissionNotRequested(val packageName: String, val permission: String) : EngineReason
 

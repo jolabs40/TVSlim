@@ -5,13 +5,15 @@ import net.jolabs40.tvslim.device.PackageState
 import net.jolabs40.tvslim.device.DeviceInfo
 import net.jolabs40.tvslim.engine.DebloatEngine
 import net.jolabs40.tvslim.engine.ActionResult
+import net.jolabs40.tvslim.engine.EngineReason
 
 /**
  * Reapplies a configuration in the only safe order, always through the engine, so its safeguards
  * apply and every action is journaled with its undo command.
  *
  *  1. Re-enable first: nothing is removed before what must come back is back.
- *  2. Then disable: blocklist, third-party launcher required, `setupwraith` before `launcherx`.
+ *  2. Then disable: blocklist, third-party launcher required, `setupwraith` before `launcherx`, and
+ *     neither while `setupwraith` owns a saved Wi-Fi network.
  *  3. Home screen last: `set-home-activity` has no effect while the stock home screen is enabled.
  */
 class Reinjector(private val engine: DebloatEngine) {
@@ -44,7 +46,9 @@ class Reinjector(private val engine: DebloatEngine) {
             )
         }
 
-        plan.home?.takeIf { it.possible }?.let { home ->
+        // A stock home screen kept enabled would make the command a no-op journaled as a success.
+        val homeKept = results.any { it.reason == EngineReason.SetupWizardKept }
+        plan.home?.takeIf { it.possible && !homeKept }?.let { home ->
             // If the current home component is unknown, undo sets the same one again, which is harmless.
             results += engine.setHome(
                 component = home.component,
