@@ -161,12 +161,12 @@ fun RemoteState.withToggled(packageName: String): RemoteState = copy(
 )
 
 /**
- * Selects everything a profile covers, never deselecting anything. Untested entries are never covered by a
- * profile; they must be selected by hand.
+ * Selects everything a profile covers, never deselecting anything. Untested entries are covered only once others
+ * confirmed them; the rest must be selected by hand.
  */
 fun RemoteState.withProfile(profile: Profile): RemoteState = if (!info.deviceType.forCatalog) this else copy(
     lines = lines.map { line ->
-        val covered = line.entry.category in profile.categories && line.entry.tested
+        val covered = line.entry.category in profile.categories && line.entry.coveredByProfiles
         if (covered && line.state == PackageState.ACTIVE) {
             line.copy(selected = true)
         } else {

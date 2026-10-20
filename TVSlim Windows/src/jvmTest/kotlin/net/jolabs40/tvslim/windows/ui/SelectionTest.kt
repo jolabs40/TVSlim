@@ -95,6 +95,20 @@ class SelectionTest {
     }
 
     @Test
+    fun `a profile checks an untested entry once others confirmed it`() {
+        val start = AppState(
+            lines = listOf(
+                PackageRow(entry("com.xiaomi.statistic").copy(tested = false, confirmations = 12), PackageState.ACTIVE),
+                PackageRow(entry("org.droidtv.welcome").copy(tested = false), PackageState.ACTIVE),
+            ),
+        )
+
+        val after = start.withProfile(profile("bloatware_tcl"))
+
+        assertEquals(listOf("com.xiaomi.statistic"), after.selection.map { it.entry.packageName })
+    }
+
+    @Test
     fun `unchecking all leaves nothing selected`() {
         val start = state("com.a" to PackageState.ACTIVE, "com.b" to PackageState.ACTIVE)
             .withToggled("com.a")

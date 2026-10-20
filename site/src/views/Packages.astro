@@ -24,7 +24,7 @@ const t = fr
       description: `${cat.entries.length} paquets d’Android TV, de Google TV, de TCL, Philips, Sony, NVIDIA et Xiaomi décrits, avec leur niveau de risque et leurs effets de bord, et ${cat.protectedPackages.length} paquets à ne jamais désactiver.`,
       h1: 'Les paquets d’Android TV et de Google TV',
       lede: `Ce que fait chaque paquet, ce que coûte sa désactivation, et ceux auxquels il ne faut jamais toucher. ${cat.entries.length} paquets décrits, ${cat.protectedPackages.length} protégés : le catalogue même de TV Slim.`,
-      legend: 'Le niveau de risque dit ce qu’on perd en désactivant le paquet. « Non éprouvé » : décrit d’après un inventaire ou des listes publiées par d’autres, sans avoir été essayé par TV Slim — aucun profil de TV Slim ne le coche.',
+      legend: 'Le niveau de risque dit ce qu’on perd en désactivant le paquet. « Non éprouvé » : décrit d’après un inventaire ou des listes publiées par d’autres, sans avoir été essayé par TV Slim — aucun profil de TV Slim ne le coche. « Confirmé par d’autres » : non éprouvé non plus, mais désactivé sur trois modèles ou plus dans ces listes, sans qu’aucune ne le garde — le profil peut le cocher.',
       filter: 'Filtrer les paquets',
       filterPlaceholder: 'Nom ou paquet, par exemple « launcherx »',
       all: 'Toutes',
@@ -42,7 +42,7 @@ const t = fr
       description: `${cat.entries.length} Android TV, Google TV, TCL, Philips, Sony, NVIDIA and Xiaomi packages described, with their risk level and side effects, and ${cat.protectedPackages.length} packages you must never disable.`,
       h1: 'Android TV and Google TV packages',
       lede: `What each package does, what disabling it costs, and the ones you must never touch. ${cat.entries.length} packages described, ${cat.protectedPackages.length} protected: TV Slim’s own catalogue.`,
-      legend: 'The risk level says what you lose by disabling the package. “Not tested”: described from an inventory or from lists others published, without TV Slim having tried it — no TV Slim profile selects it.',
+      legend: 'The risk level says what you lose by disabling the package. “Not tested”: described from an inventory or from lists others published, without TV Slim having tried it — no TV Slim profile selects it. “Confirmed by others”: not tested either, but disabled on three models or more in those lists, none of them keeping it — its profile may select it.',
       filter: 'Filter the packages',
       filterPlaceholder: 'Name or package, for instance “launcherx”',
       all: 'All',
@@ -89,7 +89,7 @@ const t = fr
                     <td><a href={path(lang, `/packages/${e.packageName}/`)}>{e.name}</a></td>
                     <td class="pkg">{e.packageName}</td>
                     <td class="muted">{cat.categories.get(e.category)}</td>
-                    <td class="badges"><Risk lang={lang} level={e.risk} untested={!e.tested} /></td>
+                    <td class="badges"><Risk lang={lang} level={e.risk} untested={!e.tested} confirmed={e.confirmations > 0} /></td>
                   </tr>
                 ))}
               </tbody>

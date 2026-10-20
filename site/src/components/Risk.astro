@@ -7,9 +7,13 @@ interface Props {
   level?: RiskLevel;
   isProtected?: boolean;
   untested?: boolean;
+  /** Untested, but confirmed by others: replaces the Not tested badge. */
+  confirmed?: boolean;
 }
-const { lang, level, isProtected = false, untested = false } = Astro.props;
+const { lang, level, isProtected = false, untested = false, confirmed = false } = Astro.props;
 const t = ui[lang];
 ---
 {isProtected ? <span class="badge r-protege">{t.protected}</span> : level && <span class={`badge r-${level}`}>{t.risk[level]}</span>}
-{untested && <span class="badge r-nonteste">{t.untested}</span>}
+{untested && (confirmed
+  ? <span class="badge r-confirme">{t.confirmed}</span>
+  : <span class="badge r-nonteste">{t.untested}</span>)}

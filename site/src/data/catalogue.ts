@@ -18,6 +18,8 @@ export interface PackageEntry {
   sideEffect?: string;
   sizeMb?: number;
   tested: boolean;
+  /** Models on which others' lists disable this untested entry without trouble; 0 when unconfirmed. */
+  confirmations: number;
 }
 
 export interface ProtectedPackage {
@@ -44,6 +46,7 @@ interface RawEntry {
   effetDeBord?: string;
   tailleMo?: number;
   eprouve?: boolean;
+  confirmations?: number;
 }
 
 const frOverlay = frJson as unknown as {
@@ -98,6 +101,7 @@ export function catalogue(lang: Lang) {
       sideEffect: t.effetDeBord ?? e.effetDeBord,
       sizeMb: e.tailleMo,
       tested: e.eprouve ?? true,
+      confirmations: e.eprouve === false ? e.confirmations ?? 0 : 0,
     };
   });
   const protectedPackages: ProtectedPackage[] = base.proteges.map((p) => ({
@@ -114,8 +118,9 @@ export function catalogue(lang: Lang) {
     description: (fr ? frOverlay.profils[p.id]?.description : undefined) ?? p.description,
     categories: p.categories,
   }));
-  /** The profile that selects this package; none for an untested entry. */
-  const profileOf = (e: PackageEntry) => (e.tested ? profiles.find((p) => p.categories.includes(e.category)) : undefined);
+  /** The profile that selects this package; none for an untested entry that others have not confirmed. */
+  const profileOf = (e: PackageEntry) =>
+    e.tested || e.confirmations > 0 ? profiles.find((p) => p.categories.includes(e.category)) : undefined;
   return { entries, protectedPackages, categories, profiles, profileOf };
 }
 

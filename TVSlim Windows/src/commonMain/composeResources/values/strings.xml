@@ -96,6 +96,8 @@
     <string name="packages_untested">Not tested</string>
     <string name="packages_device_app_detail">An app of this device, missing from the catalogue: TV Slim knows neither its role nor what disabling it costs. No profile ticks it, and it is re-enabled from the log.</string>
     <string name="packages_untested_detail">Not tested: described from an inventory or from lists others published, never tried by TV Slim. No profile selects it.</string>
+    <string name="packages_confirmed">Confirmed by others</string>
+    <string name="packages_confirmed_detail">Confirmed by others: disabled on %1$d models in lists others published, none of them keeping it. Never tried by TV Slim, but profiles may tick it.</string>
     <string name="state_enabled">Enabled</string>
     <string name="state_disabled">Disabled</string>
     <string name="risk_none">None</string>

@@ -272,10 +272,14 @@ private fun PackageView(line: PackageRow, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // Described from others' reports: checked by hand only, never by a profile.
+            // Described from others' reports: a profile checks it only once others confirmed it.
             if (!line.entry.tested) {
                 Text(
-                    text = stringResource(R.string.packages_untested),
+                    text = if (line.entry.confirmed) {
+                        stringResource(R.string.packages_confirmed, line.entry.confirmations)
+                    } else {
+                        stringResource(R.string.packages_untested)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                 )

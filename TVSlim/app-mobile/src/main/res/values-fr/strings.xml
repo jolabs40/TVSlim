@@ -71,6 +71,7 @@
     <string name="unknown_export">Exporter la liste</string>
     <string name="unknown_propose">Proposer au catalogue</string>
     <string name="packages_untested">Non éprouvé — aucun profil ne le coche</string>
+    <string name="packages_confirmed">Confirmé par d\'autres sur %1$d modèles — non essayé par TV Slim</string>
     <string name="filter_all">Tous</string>
     <string name="filter_enabled">Actifs (%1$d)</string>
     <string name="filter_disabled">Désactivés (%1$d)</string>

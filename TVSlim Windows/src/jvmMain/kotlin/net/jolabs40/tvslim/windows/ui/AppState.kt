@@ -174,12 +174,12 @@ fun AppState.withToggled(packageName: String): AppState = copy(
 )
 
 /**
- * Selects everything a profile covers, never unselecting anything. Untested entries are never covered:
- * they must be ticked by hand.
+ * Selects everything a profile covers, never unselecting anything. Untested entries are covered only once others
+ * confirmed them; the rest must be ticked by hand.
  */
 fun AppState.withProfile(profile: Profile): AppState = if (!info.deviceType.forCatalog) this else copy(
     lines = lines.map { line ->
-        val covered = line.entry.category in profile.categories && line.entry.tested
+        val covered = line.entry.category in profile.categories && line.entry.coveredByProfiles
         if (covered && line.state == PackageState.ACTIVE) {
             line.copy(selected = true)
         } else {

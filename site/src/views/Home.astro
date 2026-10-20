@@ -257,7 +257,7 @@ const schema = [
             <a href={path(lang, `/packages/${e.packageName}/`)}>
               <span class="n">{e.name}</span>
               <span class="pkg">{e.packageName}</span>
-              <span class="b"><Risk lang={lang} level={e.risk} untested={!e.tested} /></span>
+              <span class="b"><Risk lang={lang} level={e.risk} untested={!e.tested} confirmed={e.confirmations > 0} /></span>
             </a>
           </li>
         ))}

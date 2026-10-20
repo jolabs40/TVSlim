@@ -42,6 +42,7 @@ export const ui = {
     risk: { aucun: 'No known risk', faible: 'Low risk', moyen: 'Medium risk', eleve: 'High risk' },
     protected: 'Never disable',
     untested: 'Not tested',
+    confirmed: 'Confirmed by others',
     meta: {
       title: 'TV Slim — Debloat Android TV & Google TV, without root',
       description:
@@ -63,6 +64,7 @@ export const ui = {
     risk: { aucun: 'Aucun risque connu', faible: 'Risque faible', moyen: 'Risque moyen', eleve: 'Risque élevé' },
     protected: 'Ne jamais désactiver',
     untested: 'Non éprouvé',
+    confirmed: 'Confirmé par d’autres',
     meta: {
       title: 'TV Slim — Débloater Android TV et Google TV, sans root',
       description:

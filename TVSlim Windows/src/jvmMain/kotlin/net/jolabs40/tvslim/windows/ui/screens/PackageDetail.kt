@@ -32,6 +32,7 @@ import net.jolabs40.tvslim.device.origin
 import net.jolabs40.tvslim.windows.resources.Res
 import net.jolabs40.tvslim.windows.resources.baseline_info_24
 import net.jolabs40.tvslim.windows.resources.baseline_warning_24
+import net.jolabs40.tvslim.windows.resources.packages_confirmed_detail
 import net.jolabs40.tvslim.windows.resources.packages_detail_category
 import net.jolabs40.tvslim.windows.resources.packages_detail_hint
 import net.jolabs40.tvslim.windows.resources.packages_detail_origin
@@ -159,13 +160,11 @@ fun PackageDetail(
                     )
                     Text(
                         // Phone apps have no catalogue description: see avecApplicationsDuMenu.
-                        text = stringResource(
-                            if (entry.category == DEVICE_CATEGORY) {
-                                Res.string.packages_device_app_detail
-                            } else {
-                                Res.string.packages_untested_detail
-                            },
-                        ),
+                        text = when {
+                            entry.category == DEVICE_CATEGORY -> stringResource(Res.string.packages_device_app_detail)
+                            entry.confirmed -> stringResource(Res.string.packages_confirmed_detail, entry.confirmations)
+                            else -> stringResource(Res.string.packages_untested_detail)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.tertiary,
                     )

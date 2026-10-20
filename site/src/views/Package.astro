@@ -38,6 +38,8 @@ const t = fr
       noProfile: 'Aucun profil : à désactiver un par un',
       sideEffect: 'En le désactivant :',
       untested: 'Non éprouvé : décrit d’après un inventaire ou des listes publiées par d’autres, sans avoir été essayé par TV Slim. Aucun profil de TV Slim ne le coche ; il se désactive à la main, et se réactive depuis le journal.',
+      confirmed: (n: number) =>
+        `Confirmé par d’autres : désactivé sur ${n} modèles dans des listes publiées par d’autres, sans qu’aucune ne le garde. TV Slim ne l’a pas essayé lui-même, mais son profil le coche ; il se réactive depuis le journal.`,
       tvslimH2: 'Ce que fait TV Slim',
       tvslimProtected: 'TV Slim refuse de désactiver ce paquet, quelle que soit la sélection. Ne le désactivez pas non plus à la main.',
       tvslimEntry: `TV Slim le désactive par pm disable-user --user 0 — il n’est jamais désinstallé — après une confirmation qui liste les effets de bord. Le journal garde la commande qui l’annule : un clic le réactive.`,
@@ -61,6 +63,8 @@ const t = fr
       noProfile: 'No profile: disable it on its own',
       sideEffect: 'If you disable it:',
       untested: 'Not tested: described from an inventory or from lists others published, without TV Slim having tried it. No TV Slim profile selects it; it can be disabled by hand, and re-enabled from the log.',
+      confirmed: (n: number) =>
+        `Confirmed by others: disabled on ${n} models in lists others published, none of them keeping it. TV Slim has not tried it itself, but its profile selects it; it can be re-enabled from the log.`,
       tvslimH2: 'What TV Slim does',
       tvslimProtected: 'TV Slim refuses to disable this package, whatever the selection. Do not disable it by hand either.',
       tvslimEntry: `TV Slim disables it with pm disable-user --user 0 — it is never uninstalled — after a confirmation that lists the side effects. The log keeps the command that undoes it: one click re-enables it.`,
@@ -103,7 +107,7 @@ const schema = [
         <h1>{protectedPkg ? id : name}</h1>
         {entry && <p class="pkg big">{id}</p>}
         <div class="badges">
-          <Risk lang={lang} level={entry?.risk} isProtected={!!protectedPkg} untested={entry ? !entry.tested : false} />
+          <Risk lang={lang} level={entry?.risk} isProtected={!!protectedPkg} untested={entry ? !entry.tested : false} confirmed={(entry?.confirmations ?? 0) > 0} />
         </div>
       </div>
 
@@ -112,7 +116,7 @@ const schema = [
       {entry?.sideEffect && (
         <div class="note"><p><strong>{t.sideEffect}</strong> {entry.sideEffect}</p></div>
       )}
-      {entry && !entry.tested && <div class="note info"><p>{t.untested}</p></div>}
+      {entry && !entry.tested && <div class="note info"><p>{entry.confirmations > 0 ? t.confirmed(entry.confirmations) : t.untested}</p></div>}
 
       {entry && (
         <dl class="facts">

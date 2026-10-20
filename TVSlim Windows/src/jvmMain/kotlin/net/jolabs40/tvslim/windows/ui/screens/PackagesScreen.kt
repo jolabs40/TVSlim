@@ -65,6 +65,7 @@ import net.jolabs40.tvslim.windows.resources.filter_disabled
 import net.jolabs40.tvslim.windows.resources.filter_enabled
 import net.jolabs40.tvslim.windows.resources.packages_apply
 import net.jolabs40.tvslim.windows.resources.packages_clear
+import net.jolabs40.tvslim.windows.resources.packages_confirmed
 import net.jolabs40.tvslim.windows.resources.packages_none_matching
 import net.jolabs40.tvslim.windows.resources.packages_not_connected
 import net.jolabs40.tvslim.windows.resources.packages_not_tv
@@ -380,10 +381,12 @@ private fun PackageView(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                // Described from others' reports: no profile selects it, and the detail pane says why.
+                // Described from others' reports: the detail pane says whether a profile may select it.
                 if (!line.entry.tested) {
                     Text(
-                        text = stringResource(Res.string.packages_untested),
+                        text = stringResource(
+                            if (line.entry.confirmed) Res.string.packages_confirmed else Res.string.packages_untested,
+                        ),
                         modifier = Modifier.padding(start = 8.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.tertiary,

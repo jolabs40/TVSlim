@@ -2,7 +2,7 @@
 
 TV Slim's catalogue lives in `TVSlim/core/src/main/assets/`: `catalogue.json` holds the structure and the English texts, `catalogue-fr.json` the French ones. Every name and description is written for TV Slim. What the sources below provide is facts: package names, the devices they were seen on, and what happened when someone disabled them.
 
-Entries marked `"eprouve": false` (shown as *Not tested*) were described from that work and never disabled by TV Slim itself. They can be disabled one by one, and no profile ever checks them.
+Entries marked `"eprouve": false` (shown as *Not tested*) were described from that work and never disabled by TV Slim itself. They can be disabled one by one, and no profile checks them, with one exception. An advertising, telemetry or store demo entry with no known risk, or a low one, may carry `confirmations`: the number of models whose published list disables it, none of them keeping it, set from three models on. Shown as *Confirmed by others*, it can be checked by its profile.
 
 TV Slim is not affiliated with any of these projects. If you maintain one of them and would rather not be listed, open an issue.
 

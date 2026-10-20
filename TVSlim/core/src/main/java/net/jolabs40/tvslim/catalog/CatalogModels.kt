@@ -35,10 +35,21 @@ data class PackageEntry(
     @SerialName("requiertLauncherTiers") val requiresThirdPartyLauncher: Boolean = false,
     /**
      * False for an entry described from someone else's work (a submitted inventory, a published list) and never
-     * disabled by TV Slim: it can be disabled individually but is never checked by a profile.
+     * disabled by TV Slim: it can be disabled individually, and a profile checks it only once [confirmed].
      */
     @SerialName("eprouve") val tested: Boolean = true,
-)
+    /**
+     * Models on which lists published by others disable this untested entry, none of them keeping it. Only set
+     * from three models on, for advertising, telemetry or store demo packages.
+     */
+    val confirmations: Int = 0,
+) {
+    /** Untested, but disabled without trouble by others on several models. */
+    val confirmed: Boolean get() = !tested && confirmations > 0
+
+    /** What a profile may check: tested entries, and untested ones others confirmed. */
+    val coveredByProfiles: Boolean get() = tested || confirmed
+}
 
 @Serializable
 data class Category(
@@ -130,9 +141,9 @@ data class Catalog(
 
     fun categoryName(id: String): String = categories.firstOrNull { it.id == id }?.name ?: id
 
-    /** Entries in the profile's categories, tested ones only. */
+    /** Entries in the profile's categories that a profile may check. */
     fun profileEntries(profile: Profile): List<PackageEntry> =
-        entries.filter { it.category in profile.categories && it.tested }
+        entries.filter { it.category in profile.categories && it.coveredByProfiles }
 
     /** The recommended launcher that [packageName] is a variant of, if any. */
     fun recommendedLauncher(packageName: String): RecommendedLauncher? =

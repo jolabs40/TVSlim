@@ -96,6 +96,8 @@
     <string name="packages_untested">Non éprouvé</string>
     <string name="packages_device_app_detail">Application de cet appareil, absente du catalogue : TV Slim n'en connaît ni le rôle ni ce que coûte sa désactivation. Aucun profil ne la coche, et elle se réactive depuis le journal.</string>
     <string name="packages_untested_detail">Non éprouvé : décrit d'après un inventaire ou des listes publiées par d'autres, jamais essayé par TV Slim. Aucun profil ne le coche.</string>
+    <string name="packages_confirmed">Confirmé par d'autres</string>
+    <string name="packages_confirmed_detail">Confirmé par d'autres : désactivé sur %1$d modèles dans des listes publiées par d'autres, sans qu'aucune ne le garde. Jamais essayé par TV Slim, mais les profils peuvent le cocher.</string>
     <string name="state_enabled">Actif</string>
     <string name="state_disabled">Désactivé</string>
     <string name="risk_none">Aucun</string>
