@@ -5,6 +5,7 @@ import net.jolabs40.tvslim.catalog.Catalog
 import net.jolabs40.tvslim.catalog.PackageEntry
 import net.jolabs40.tvslim.catalog.ProtectedPackage
 import net.jolabs40.tvslim.device.PackageState
+import net.jolabs40.tvslim.device.RemoteReader
 import net.jolabs40.tvslim.journal.JournalRepository
 import net.jolabs40.tvslim.journal.ActionType
 import net.jolabs40.tvslim.shell.CommandExecutor
@@ -33,13 +34,6 @@ class DebloatEngineTest {
             return response(command)
         }
     }
-
-    /** Answers the Wi-Fi read with [wifi] and every other command like a successful disable. */
-    private fun wifiSpy(wifi: ShellResult) = SpyExecutor { command ->
-        if (command == WifiNetworks.COMMAND) wifi else ShellResult(0, "new state: disabled-user")
-    }
-
-    private fun wifiSpy(section: String) = wifiSpy(ShellResult(0, section))
 
     private fun journal() = JournalRepository(
         File.createTempFile("journal", ".json").also { it.delete() },
@@ -98,138 +92,176 @@ class DebloatEngineTest {
         assertTrue(spy.commands.isEmpty())
     }
 
-    private val launcherx = entry("com.google.android.apps.tv.launcherx", order = 2, requiresThirdPartyLauncher = true)
-    private val setupwraith = entry(WifiDumps.SETUPWRAITH, order = 1, requiresThirdPartyLauncher = true)
+    private val launcherx = entry(FakeGoogleTv.LAUNCHERX, order = 2, requiresThirdPartyLauncher = true)
+    private val setupwraith = entry(SetupWizard.PACKAGE, order = 3, requiresThirdPartyLauncher = true)
     private val gallery = entry("com.tcl.gallery")
-    private val allActive = listOf(launcherx, setupwraith, gallery).associate { it.packageName to PackageState.ACTIVE }
+    private val homes = Catalog(entries = listOf(launcherx, setupwraith, gallery), protectedPackages = catalog.protectedPackages)
+    private val allActive = homes.entries.associate { it.packageName to PackageState.ACTIVE }
+
+    private suspend fun DebloatEngine.disableHomes(
+        entries: List<PackageEntry>,
+        states: Map<String, PackageState> = allActive,
+    ) = disable(entries, homes, states, launchersAvailable = true).associateBy { it.packageName }
+
+    private fun disabling(entry: PackageEntry) = "pm disable-user --user 0 ${entry.packageName}"
 
     @Test
-    fun `setupwraith is disabled before launcherx, whatever the selection order`() = runTest {
-        val spy = wifiSpy(WifiDumps.ethernetOnly)
-        val engine = DebloatEngine(spy, journal())
+    fun `setupwraith goes after the stock home screen, once the home screen opens on it`() = runTest {
+        val tv = FakeGoogleTv()
+        val engine = DebloatEngine(tv, journal())
 
-        engine.disable(
-            // Deliberately in the wrong order: the engine must fix it.
-            entries = listOf(launcherx, setupwraith),
-            catalog = catalog,
-            states = allActive,
-            launchersAvailable = true,
+        // Selection order does not matter: the engine decides.
+        val results = engine.disableHomes(listOf(setupwraith, launcherx))
+
+        assertTrue("Everything must succeed: $results", results.values.all { it.succeeded })
+        assertEquals(
+            listOf(
+                SetupWizard.SETUP_COMMAND,
+                WifiNetworks.COMMAND,
+                disabling(launcherx),
+                RemoteReader.HOME_COMMAND,
+                disabling(setupwraith),
+            ),
+            tv.commands,
         )
+    }
 
-        val disables = spy.commands.filter { it.startsWith("pm disable-user") }
-        assertEquals(2, disables.size)
-        assertTrue("setupwraith must go first: $disables", disables[0].contains("setupwraith"))
-        assertTrue(disables[1].contains("launcherx"))
+    @Test
+    fun `setupwraith stays when the home screen does not open on it`() = runTest {
+        val tv = FakeGoogleTv(recoveryTakesHome = false)
+        val logbook = journal()
+        val engine = DebloatEngine(tv, logbook)
+
+        val results = engine.disableHomes(listOf(setupwraith, launcherx))
+
+        assertEquals(EngineReason.SetupWizardNotHome, results.getValue(setupwraith.packageName).reason)
+        assertFalse(results.getValue(setupwraith.packageName).succeeded)
+        assertTrue(results.getValue(launcherx.packageName).succeeded)
+        assertEquals(listOf(launcherx.packageName), logbook.activelyDisabledPackages())
+    }
+
+    @Test
+    fun `setupwraith stays while a stock home screen is still on`() = runTest {
+        val tv = FakeGoogleTv()
+        val engine = DebloatEngine(tv, journal())
+
+        val result = engine.disableHomes(listOf(setupwraith)).getValue(setupwraith.packageName)
+
+        assertEquals(EngineReason.SetupWizardNotHome, result.reason)
+        assertTrue("Nothing may be disabled: ${tv.commands}", tv.commands.none { it.startsWith("pm ") })
+    }
+
+    @Test
+    fun `setupwraith alone goes when the stock home screen is already off and home opens on it`() = runTest {
+        val tv = FakeGoogleTv(disabled = setOf(launcherx.packageName))
+        val engine = DebloatEngine(tv, journal())
+
+        val result = engine.disableHomes(
+            listOf(setupwraith),
+            states = allActive + (launcherx.packageName to PackageState.DISABLED),
+        ).getValue(setupwraith.packageName)
+
+        assertTrue(result.succeeded)
+        assertEquals(disabling(setupwraith), tv.commands.last())
+    }
+
+    @Test
+    fun `before the first setup is over, setupwraith and the stock home screens stay`() = runTest {
+        listOf("0\n1", "1\n0", "1\nnull", "null\nnull", "1", "").forEach { setup ->
+            val tv = FakeGoogleTv(setup = setup)
+            val engine = DebloatEngine(tv, journal())
+
+            val results = engine.disableHomes(listOf(setupwraith, launcherx, gallery))
+
+            assertEquals(EngineReason.SetupNotComplete, results.getValue(setupwraith.packageName).reason)
+            assertEquals(EngineReason.SetupWizardKept, results.getValue(launcherx.packageName).reason)
+            assertTrue(results.getValue(gallery.packageName).succeeded)
+            assertEquals("For \"$setup\"", listOf(SetupWizard.SETUP_COMMAND, disabling(gallery)), tv.commands)
+        }
     }
 
     @Test
     fun `setupwraith that created the Wi-Fi network stays enabled, and the rest of the batch goes on`() = runTest {
         // Android deletes the networks of a disabled app: the TV would go offline, out of reach of any undo.
-        val spy = wifiSpy(WifiDumps.ownedBySetupwraith)
+        val tv = FakeGoogleTv(wifi = ShellResult(0, WifiDumps.ownedBySetupwraith))
         val logbook = journal()
-        val engine = DebloatEngine(spy, logbook)
+        val engine = DebloatEngine(tv, logbook)
 
-        val results = engine.disable(
-            entries = listOf(launcherx, gallery, setupwraith),
-            catalog = catalog,
-            states = allActive,
-            launchersAvailable = true,
-        ).associateBy { it.packageName }
+        val results = engine.disableHomes(listOf(launcherx, gallery, setupwraith))
 
         assertEquals(EngineReason.OwnsWifiNetwork, results.getValue(setupwraith.packageName).reason)
         assertFalse(results.getValue(setupwraith.packageName).succeeded)
-        // Without setupwraith disabled first, its RecoveryActivity would take over home instead of the launcher.
+        // Read before the stock home screen goes: it stays, since nothing could then take the TV off the recovery screen.
         assertEquals(EngineReason.SetupWizardKept, results.getValue(launcherx.packageName).reason)
         assertFalse(results.getValue(launcherx.packageName).succeeded)
         assertTrue(results.getValue(gallery.packageName).succeeded)
-        assertEquals(listOf(WifiNetworks.COMMAND, "pm disable-user --user 0 com.tcl.gallery"), spy.commands)
-        assertEquals(listOf("com.tcl.gallery"), logbook.activelyDisabledPackages())
+        assertEquals(listOf(SetupWizard.SETUP_COMMAND, WifiNetworks.COMMAND, disabling(gallery)), tv.commands)
+        assertEquals(listOf(gallery.packageName), logbook.activelyDisabledPackages())
     }
 
     @Test
-    fun `setupwraith is disabled when the Wi-Fi networks belong to the system`() = runTest {
+    fun `setupwraith goes when the Wi-Fi networks belong to the system`() = runTest {
         // Joined again from the TV's settings, a network is created by android.uid.system and survives.
-        val spy = wifiSpy(WifiDumps.shieldSystemOnly)
-        val engine = DebloatEngine(spy, journal())
+        val tv = FakeGoogleTv(wifi = ShellResult(0, WifiDumps.shieldSystemOnly))
+        val engine = DebloatEngine(tv, journal())
 
-        val results = engine.disable(
-            entries = listOf(setupwraith, launcherx),
-            catalog = catalog,
-            states = allActive,
-            launchersAvailable = true,
-        )
+        val results = engine.disableHomes(listOf(setupwraith, launcherx))
 
-        assertTrue("Everything must succeed: $results", results.all { it.succeeded })
-        assertEquals(
-            listOf(
-                WifiNetworks.COMMAND,
-                "pm disable-user --user 0 ${setupwraith.packageName}",
-                "pm disable-user --user 0 ${launcherx.packageName}",
-            ),
-            spy.commands,
-        )
-    }
-
-    @Test
-    fun `setupwraith is disabled on a television with no saved Wi-Fi network`() = runTest {
-        val spy = wifiSpy(WifiDumps.ethernetOnly)
-        val engine = DebloatEngine(spy, journal())
-
-        val result = engine.disable(
-            entries = listOf(setupwraith),
-            catalog = catalog,
-            states = allActive,
-            launchersAvailable = true,
-        ).single()
-
-        assertTrue(result.succeeded)
-        assertEquals("pm disable-user --user 0 ${setupwraith.packageName}", spy.commands.last())
+        assertTrue("Everything must succeed: $results", results.values.all { it.succeeded })
+        assertEquals(disabling(setupwraith), tv.commands.last())
     }
 
     @Test
     fun `setupwraith stays enabled when the Wi-Fi networks cannot be read`() = runTest {
         val unreadable = listOf(
             ShellResult(0, WifiDumps.NO_WIFI_SERVICE),
-            ShellResult(0, "ID: 0 SSID: \"Home\" cuid=10033 cname=${WifiDumps.SETUPWRAITH}"),
+            ShellResult(0, "ID: 0 SSID: \"Home\" cuid=10033 cname=${SetupWizard.PACKAGE}"),
             // A complete section is not trusted from a command that failed.
             ShellResult(1, WifiDumps.ethernetOnly),
             ShellResult.unavailable("Connection lost"),
         )
 
         unreadable.forEach { answer ->
-            val spy = wifiSpy(answer)
-            val engine = DebloatEngine(spy, journal())
+            val tv = FakeGoogleTv(wifi = answer)
+            val engine = DebloatEngine(tv, journal())
 
-            val results = engine.disable(
-                entries = listOf(setupwraith, launcherx),
-                catalog = catalog,
-                states = allActive,
-                launchersAvailable = true,
-            )
+            val results = engine.disableHomes(listOf(setupwraith, launcherx))
 
-            assertEquals(
-                listOf(EngineReason.WifiOwnersUnreadable, EngineReason.SetupWizardKept),
-                results.map { it.reason },
-            )
-            assertEquals("No disable may be sent for $answer", listOf(WifiNetworks.COMMAND), spy.commands)
+            assertEquals(EngineReason.WifiOwnersUnreadable, results.getValue(setupwraith.packageName).reason)
+            assertEquals(EngineReason.SetupWizardKept, results.getValue(launcherx.packageName).reason)
+            assertEquals("No disable may be sent for $answer", listOf(SetupWizard.SETUP_COMMAND, WifiNetworks.COMMAND), tv.commands)
         }
     }
 
     @Test
-    fun `Wi-Fi is read only when setupwraith is about to be disabled`() = runTest {
-        val spy = wifiSpy(WifiDumps.ownedBySetupwraith)
-        val engine = DebloatEngine(spy, journal())
+    fun `when setupwraith refuses to go, the stock home screen comes back`() = runTest {
+        // The recovery screen has taken over home by then; the TV's own home screen is better than that.
+        val tv = FakeGoogleTv(refused = setOf(setupwraith.packageName))
+        val logbook = journal()
+        val engine = DebloatEngine(tv, logbook)
+
+        val results = engine.disableHomes(listOf(setupwraith, launcherx, gallery))
+
+        assertFalse(results.getValue(setupwraith.packageName).succeeded)
+        assertEquals(EngineReason.SetupWizardKept, results.getValue(launcherx.packageName).reason)
+        assertFalse(results.getValue(launcherx.packageName).succeeded)
+        assertEquals("pm enable ${launcherx.packageName}", tv.commands.last())
+        assertFalse(launcherx.packageName in tv.disabled)
+        assertEquals(listOf(gallery.packageName), logbook.activelyDisabledPackages())
+    }
+
+    @Test
+    fun `setup, Wi-Fi and home are read only when setupwraith is about to be disabled`() = runTest {
+        val tv = FakeGoogleTv(wifi = ShellResult(0, WifiDumps.ownedBySetupwraith))
+        val engine = DebloatEngine(tv, journal())
 
         // Not selected: the stock home screen goes as before.
-        engine.disable(listOf(gallery, launcherx), catalog, allActive, launchersAvailable = true)
+        engine.disableHomes(listOf(gallery, launcherx))
         // Already disabled, or refused before: nothing to protect.
-        engine.disable(listOf(setupwraith), catalog, mapOf(setupwraith.packageName to PackageState.DISABLED), true)
-        engine.disable(listOf(setupwraith), catalog, allActive, launchersAvailable = false)
+        engine.disableHomes(listOf(setupwraith), states = mapOf(setupwraith.packageName to PackageState.DISABLED))
+        engine.disable(listOf(setupwraith), homes, allActive, launchersAvailable = false)
 
-        assertEquals(
-            listOf("pm disable-user --user 0 ${launcherx.packageName}", "pm disable-user --user 0 com.tcl.gallery"),
-            spy.commands,
-        )
+        assertEquals(listOf(disabling(launcherx), disabling(gallery)), tv.commands)
     }
 
     @Test

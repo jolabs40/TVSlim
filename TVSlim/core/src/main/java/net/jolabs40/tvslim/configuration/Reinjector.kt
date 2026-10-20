@@ -12,8 +12,8 @@ import net.jolabs40.tvslim.engine.EngineReason
  * apply and every action is journaled with its undo command.
  *
  *  1. Re-enable first: nothing is removed before what must come back is back.
- *  2. Then disable: blocklist, third-party launcher required, `setupwraith` before `launcherx`, and
- *     neither while `setupwraith` owns a saved Wi-Fi network.
+ *  2. Then disable: blocklist, third-party launcher required, and `setupwraith` last, only if the
+ *     home screen then opens on it; the stock home screens stay when it cannot go.
  *  3. Home screen last: `set-home-activity` has no effect while the stock home screen is enabled.
  */
 class Reinjector(private val engine: DebloatEngine) {

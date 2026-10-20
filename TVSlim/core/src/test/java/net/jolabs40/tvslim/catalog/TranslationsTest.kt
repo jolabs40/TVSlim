@@ -118,7 +118,7 @@ class TranslationsTest {
         // The home screen ordering is a rule, so translation must not touch it.
         val setupwraith = translated.entries.first { it.packageName == "com.google.android.tungsten.setupwraith" }
         val launcherx = translated.entries.first { it.packageName == "com.google.android.apps.tv.launcherx" }
-        assertTrue(setupwraith.order < launcherx.order)
+        assertTrue(launcherx.order < setupwraith.order)
         assertTrue(setupwraith.requiresThirdPartyLauncher && launcherx.requiresThirdPartyLauncher)
     }
 }

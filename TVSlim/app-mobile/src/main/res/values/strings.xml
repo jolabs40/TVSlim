@@ -412,7 +412,9 @@
     <string name="engine_no_launcher">No third-party launcher installed: the television would start on an empty screen.</string>
     <string name="engine_owns_wifi">This package created the television\'s saved Wi-Fi network: disabling it would delete that network and take the television offline. In the television\'s settings, forget the Wi-Fi network, then join it again or switch to Ethernet, and try again.</string>
     <string name="engine_wifi_unreadable">Could not read who owns the television\'s saved Wi-Fi networks, so this package stays enabled: if it owns one, disabling it would delete that network and take the television offline. Try again in a moment.</string>
-    <string name="engine_setup_wizard_kept">Kept, because the Google TV setup wizard stays enabled: without this home screen, the wizard\'s recovery screen would open instead of your launcher.</string>
+    <string name="engine_setup_wizard_kept">Kept, or turned back on, because the Google TV setup wizard stays enabled: without this home screen, the wizard\'s recovery screen would open instead of your launcher.</string>
+    <string name="engine_setup_not_complete">The television has not finished its first setup: the setup wizard stays enabled until it has.</string>
+    <string name="engine_setup_wizard_not_home">Kept: it is only disabled when the home screen opens on it once the stock home screen is off, which is not the case.</string>
     <string name="engine_permission_not_requested">%1$s does not request %2$s in its manifest: nothing to grant.</string>
     <string name="engine_no_activity">No activity to open.</string>
     <string name="engine_not_user_installed">Not an app that was installed on this device: it cannot be uninstalled.</string>

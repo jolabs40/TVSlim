@@ -3,6 +3,7 @@ package net.jolabs40.tvslim.engine
 import net.jolabs40.tvslim.catalog.Catalog
 import net.jolabs40.tvslim.catalog.PackageEntry
 import net.jolabs40.tvslim.device.PackageState
+import net.jolabs40.tvslim.device.RemoteReader
 import net.jolabs40.tvslim.journal.JournalAction
 import net.jolabs40.tvslim.journal.JournalRepository
 import net.jolabs40.tvslim.journal.ActionType
@@ -25,10 +26,10 @@ data class ActionResult(
  *  - never `pm uninstall`: only `pm disable-user --user 0`, undone by `pm enable`;
  *  - blocklisted catalogue packages are always refused;
  *  - the stock home screen is not touched until a third-party launcher is installed;
- *  - the declared order is kept so `setupwraith` goes before `launcherx`; otherwise its
- *    priority-1 RecoveryActivity would take over instead of the chosen launcher;
- *  - `setupwraith` stays enabled while it owns a saved Wi-Fi network, or while the owners cannot be
- *    read, and so do the stock home screens after it in the same batch.
+ *  - `setupwraith` goes last, and only when the home screen opens on it once the stock home screens
+ *    are off (its priority-1 RecoveryActivity takes over then), the first setup is over and it owns
+ *    no saved Wi-Fi network. When it cannot go, the stock home screens it would replace stay enabled,
+ *    or are enabled again, so the TV is never left on that recovery screen.
  *
  * The engine does not know which channel the commands go through (local service or ADB). It writes
  * no text either: its refusals are [EngineReason] values that each app words.
@@ -47,9 +48,21 @@ class DebloatEngine(
     ): List<ActionResult> {
         val results = mutableListOf<ActionResult>()
         val toLog = mutableListOf<JournalAction>()
-        var setupWizardKept = false
+        val current = states.toMutableMap()
+        val stockHomes = (catalog.entries + entries)
+            .filter { it.requiresThirdPartyLauncher && it.packageName != SetupWizard.PACKAGE }
+            .mapTo(mutableSetOf()) { it.packageName }
+        val homesDisabledHere = mutableListOf<PackageEntry>()
 
-        val toProcess = entries.sortedBy { it.order }
+        // setupwraith last: only once the stock home screens are off can it be seen to take over home.
+        val toProcess = entries.sortedWith(compareBy<PackageEntry> { it.packageName == SetupWizard.PACKAGE }.thenBy { it.order })
+
+        // Read before anything changes: a setupwraith that cannot go keeps the stock home screens it would replace.
+        val setupWizardBlock = toProcess.lastOrNull()
+            ?.takeIf { it.packageName == SetupWizard.PACKAGE && current[it.packageName] == PackageState.ACTIVE }
+            ?.takeIf { rejectionReason(it, catalog, launchersAvailable) == null }
+            ?.let { setupWizardBlock() }
+
         toProcess.forEachIndexed { index, entry ->
             onProgress(index, toProcess.size)
             val rejection = rejectionReason(entry, catalog, launchersAvailable)
@@ -57,7 +70,7 @@ class DebloatEngine(
                 results += ActionResult(entry.packageName, entry.name, false, reason = rejection)
                 return@forEachIndexed
             }
-            when (states[entry.packageName] ?: PackageState.ABSENT) {
+            when (current[entry.packageName] ?: PackageState.ABSENT) {
                 PackageState.ABSENT -> {
                     results += ActionResult(entry.packageName, entry.name, false, reason = EngineReason.MissingPackage)
                     return@forEachIndexed
@@ -71,10 +84,9 @@ class DebloatEngine(
                 PackageState.ACTIVE -> Unit
             }
 
-            // Wi-Fi is read only with the package about to go: the dump takes half a second.
             val kept = when {
-                entry.packageName == SETUPWRAITH -> wifiRisk()?.also { setupWizardKept = true }
-                setupWizardKept && entry.requiresThirdPartyLauncher -> EngineReason.SetupWizardKept
+                entry.packageName == SetupWizard.PACKAGE -> setupWizardBlock ?: setupWizardNotNeeded(stockHomes, current)
+                setupWizardBlock != null && entry.packageName in stockHomes -> EngineReason.SetupWizardKept
                 else -> null
             }
             if (kept != null) {
@@ -96,6 +108,14 @@ class DebloatEngine(
                 succeeded = succeeded,
                 message = message,
             )
+            when {
+                succeeded -> {
+                    current[entry.packageName] = PackageState.DISABLED
+                    if (entry.packageName in stockHomes) homesDisabledHere += entry
+                }
+                // It had taken over home: without it gone, the TV would stay on its recovery screen.
+                entry.packageName == SetupWizard.PACKAGE -> restoreHomes(homesDisabledHere, results, toLog)
+            }
         }
 
         onProgress(toProcess.size, toProcess.size)
@@ -112,25 +132,30 @@ class DebloatEngine(
 
         packages.forEachIndexed { index, packageName ->
             onProgress(index, packages.size)
-            val output = executor.execute("pm enable $packageName")
-            val succeeded = output.succeeded && output.output.contains("enabled")
-            val message = if (succeeded) "" else output.output
-
-            results += ActionResult(packageName, packageName, succeeded, message, reasonIfSilent(succeeded, message))
-            toLog += JournalAction(
-                timestamp = System.currentTimeMillis(),
-                type = ActionType.ENABLING,
-                target = packageName,
-                label = packageName,
-                undoCommand = "pm disable-user --user 0 $packageName",
-                succeeded = succeeded,
-                message = message,
-            )
+            val (result, action) = enableOne(packageName, packageName)
+            results += result
+            toLog += action
         }
 
         onProgress(packages.size, packages.size)
         journal.add(toLog)
         return results
+    }
+
+    private suspend fun enableOne(packageName: String, label: String): Pair<ActionResult, JournalAction> {
+        val output = executor.execute("pm enable $packageName")
+        val succeeded = output.succeeded && output.output.contains("enabled")
+        val message = if (succeeded) "" else output.output
+
+        return ActionResult(packageName, label, succeeded, message, reasonIfSilent(succeeded, message)) to JournalAction(
+            timestamp = System.currentTimeMillis(),
+            type = ActionType.ENABLING,
+            target = packageName,
+            label = label,
+            undoCommand = "pm disable-user --user 0 $packageName",
+            succeeded = succeeded,
+            message = message,
+        )
     }
 
     /**
@@ -343,6 +368,13 @@ class DebloatEngine(
         else -> null
     }
 
+    /** What stops setupwraith whatever the home screen: an unfinished first setup, or a Wi-Fi network it owns. */
+    private suspend fun setupWizardBlock(): EngineReason? {
+        val setup = executor.execute(SetupWizard.SETUP_COMMAND)
+        if (!setup.succeeded || !SetupWizard.setupComplete(setup.output)) return EngineReason.SetupNotComplete
+        return wifiRisk()
+    }
+
     /**
      * Why setupwraith must stay enabled, if it must. A network it created would be deleted with it, leaving the TV
      * offline and out of reach of anything that could re-enable it.
@@ -352,14 +384,36 @@ class DebloatEngine(
         val creators = if (output.succeeded) WifiNetworks.creators(output.output) else null
         return when {
             creators == null -> EngineReason.WifiOwnersUnreadable
-            SETUPWRAITH in creators -> EngineReason.OwnsWifiNetwork
+            SetupWizard.PACKAGE in creators -> EngineReason.OwnsWifiNetwork
             else -> null
         }
     }
 
-    private companion object {
-        const val SETUPWRAITH = "com.google.android.tungsten.setupwraith"
+    /** Null when setupwraith must go: every stock home screen is off and the home screen opens on it. */
+    private suspend fun setupWizardNotNeeded(stockHomes: Set<String>, states: Map<String, PackageState>): EngineReason? {
+        if (stockHomes.any { states[it] == PackageState.ACTIVE }) return EngineReason.SetupWizardNotHome
+        val home = executor.execute(RemoteReader.HOME_COMMAND)
+        val onSetupWizard = home.succeeded && SetupWizard.homePackage(home.output) == SetupWizard.PACKAGE
+        return if (onSetupWizard) null else EngineReason.SetupWizardNotHome
+    }
 
+    /** Enables again the stock home screens this batch disabled, so the TV gets its own home screen back. */
+    private suspend fun restoreHomes(
+        homes: List<PackageEntry>,
+        results: MutableList<ActionResult>,
+        toLog: MutableList<JournalAction>,
+    ) {
+        homes.forEach { home ->
+            val (result, action) = enableOne(home.packageName, home.name)
+            toLog += action
+            if (result.succeeded) {
+                val index = results.indexOfFirst { it.packageName == home.packageName }
+                results[index] = ActionResult(home.packageName, home.name, false, reason = EngineReason.SetupWizardKept)
+            }
+        }
+    }
+
+    private companion object {
         /** The TV shell takes the line as is, so only a plain identifier is allowed. */
         val IDENTIFIER = Regex("""[A-Za-z0-9_.]+""")
 

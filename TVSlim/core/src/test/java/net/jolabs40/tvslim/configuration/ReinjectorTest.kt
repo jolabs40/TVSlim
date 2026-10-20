@@ -6,12 +6,14 @@ import net.jolabs40.tvslim.catalog.PackageEntry
 import net.jolabs40.tvslim.device.PackageState
 import net.jolabs40.tvslim.device.DeviceInfo
 import net.jolabs40.tvslim.device.InstalledLauncher
+import net.jolabs40.tvslim.device.RemoteReader
 import net.jolabs40.tvslim.journal.JournalRepository
 import net.jolabs40.tvslim.engine.DebloatEngine
 import net.jolabs40.tvslim.engine.EngineReason
+import net.jolabs40.tvslim.engine.FakeGoogleTv
+import net.jolabs40.tvslim.engine.SetupWizard
 import net.jolabs40.tvslim.engine.WifiDumps
 import net.jolabs40.tvslim.engine.WifiNetworks
-import net.jolabs40.tvslim.shell.CommandExecutor
 import net.jolabs40.tvslim.shell.ShellResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -20,22 +22,6 @@ import java.io.File
 
 /** Reinjection goes through the engine in an order that never leaves the TV without a home screen. */
 class ReinjectorTest {
-
-    /** Answers like the TV and records every command; [wifi] is the saved networks section. */
-    private class SpyExecutor(private val wifi: String = WifiDumps.ethernetOnly) : CommandExecutor {
-        val commands = mutableListOf<String>()
-
-        override suspend fun execute(command: String): ShellResult {
-            commands += command
-            val packageName = command.substringAfterLast(' ')
-            return when {
-                command == WifiNetworks.COMMAND -> ShellResult(0, wifi)
-                command.startsWith("pm enable") -> ShellResult(0, "Package $packageName new state: enabled")
-                command.startsWith("pm disable-user") -> ShellResult(0, "Package $packageName new state: disabled-user")
-                else -> ShellResult(0, "Success")
-            }
-        }
-    }
 
     private fun entry(packageName: String, order: Int = 100, home: Boolean = false) = PackageEntry(
         packageName = packageName,
@@ -47,8 +33,8 @@ class ReinjectorTest {
     )
 
     private val demo = entry("com.tcl.demo")
-    private val setupwraith = entry("com.google.android.tungsten.setupwraith", order = 1, home = true)
-    private val launcherx = entry("com.google.android.apps.tv.launcherx", order = 2, home = true)
+    private val setupwraith = entry(SetupWizard.PACKAGE, order = 3, home = true)
+    private val launcherx = entry(FakeGoogleTv.LAUNCHERX, order = 2, home = true)
     private val catalog = Catalog(entries = listOf(demo, setupwraith, launcherx))
 
     private val states = mapOf(
@@ -70,19 +56,21 @@ class ReinjectorTest {
     private fun plan(home: HomeChange?) = ReinjectionPlan(
         configuration = TvConfiguration(TvConfiguration.APPLICATION, TvConfiguration.FORMAT, savedAt = 0),
         toEnable = listOf(demo),
-        // Reversed on purpose: the catalogue order must win.
-        toDisable = listOf(launcherx, setupwraith),
+        // Reversed on purpose: the engine decides the order.
+        toDisable = listOf(setupwraith, launcherx),
         ignores = emptyList(),
         home = home,
     )
 
+    private val toStartlight = HomeChange("net.jolabs40.startlight.debug", "Startlight", startlight)
+
     @Test
-    fun `enables first, disables in catalogue order, and sets the home screen last`() = runTest {
-        val spy = SpyExecutor()
+    fun `enables first, disables the stock home screen before setupwraith, and sets the home screen last`() = runTest {
+        val tv = FakeGoogleTv(disabled = setOf(demo.packageName))
         val steps = mutableListOf<Pair<Int, Int>>()
 
-        val results = Reinjector(DebloatEngine(spy, journal())).reinject(
-            plan = plan(HomeChange("net.jolabs40.startlight.debug", "Startlight", startlight)),
+        val results = Reinjector(DebloatEngine(tv, journal())).reinject(
+            plan = plan(toStartlight),
             catalog = catalog,
             states = states,
             info = tcl,
@@ -92,12 +80,14 @@ class ReinjectorTest {
         assertEquals(
             listOf(
                 "pm enable com.tcl.demo",
+                SetupWizard.SETUP_COMMAND,
                 WifiNetworks.COMMAND,
-                "pm disable-user --user 0 com.google.android.tungsten.setupwraith",
                 "pm disable-user --user 0 com.google.android.apps.tv.launcherx",
+                RemoteReader.HOME_COMMAND,
+                "pm disable-user --user 0 com.google.android.tungsten.setupwraith",
                 "cmd package set-home-activity $startlight",
             ),
-            spy.commands,
+            tv.commands,
         )
         assertTrue("Everything must succeed: $results", results.all { it.succeeded })
         assertEquals(4 to 4, steps.last())
@@ -105,35 +95,51 @@ class ReinjectorTest {
 
     @Test
     fun `without a third-party launcher, the factory home stays in place despite the backup`() = runTest {
-        val spy = SpyExecutor()
+        val tv = FakeGoogleTv(disabled = setOf(demo.packageName))
 
-        val results = Reinjector(DebloatEngine(spy, journal())).reinject(
+        val results = Reinjector(DebloatEngine(tv, journal())).reinject(
             plan = plan(HomeChange("net.jolabs40.startlight.debug", "Startlight", component = "")),
             catalog = catalog,
             states = states,
             info = tcl.copy(thirdPartyLaunchers = emptyList()),
         )
 
-        assertEquals(listOf("pm enable com.tcl.demo"), spy.commands)
+        assertEquals(listOf("pm enable com.tcl.demo"), tv.commands)
         assertEquals(2, results.count { !it.succeeded })
     }
 
     @Test
     fun `a setup wizard that owns the Wi-Fi network keeps the stock home screen, and the home is not set`() = runTest {
-        val spy = SpyExecutor(wifi = WifiDumps.ownedBySetupwraith)
+        val tv = FakeGoogleTv(disabled = setOf(demo.packageName), wifi = ShellResult(0, WifiDumps.ownedBySetupwraith))
 
-        val results = Reinjector(DebloatEngine(spy, journal())).reinject(
-            plan = plan(HomeChange("net.jolabs40.startlight.debug", "Startlight", startlight)),
+        val results = Reinjector(DebloatEngine(tv, journal())).reinject(
+            plan = plan(toStartlight),
             catalog = catalog,
             states = states,
             info = tcl,
         )
 
         // With launcherx still enabled, set-home-activity would answer Success and change nothing.
-        assertEquals(listOf("pm enable com.tcl.demo", WifiNetworks.COMMAND), spy.commands)
+        assertEquals(listOf("pm enable com.tcl.demo", SetupWizard.SETUP_COMMAND, WifiNetworks.COMMAND), tv.commands)
         assertEquals(
-            listOf(EngineReason.OwnsWifiNetwork, EngineReason.SetupWizardKept),
+            listOf(EngineReason.SetupWizardKept, EngineReason.OwnsWifiNetwork),
             results.filterNot { it.succeeded }.map { it.reason },
         )
+    }
+
+    @Test
+    fun `a setup wizard that does not take over home stays, and the home is still set`() = runTest {
+        val tv = FakeGoogleTv(disabled = setOf(demo.packageName), recoveryTakesHome = false)
+
+        val results = Reinjector(DebloatEngine(tv, journal())).reinject(
+            plan = plan(toStartlight),
+            catalog = catalog,
+            states = states,
+            info = tcl,
+        )
+
+        assertEquals(listOf(EngineReason.SetupWizardNotHome), results.filterNot { it.succeeded }.map { it.reason })
+        assertTrue(setupwraith.packageName !in tv.disabled)
+        assertEquals("cmd package set-home-activity $startlight", tv.commands.last())
     }
 }

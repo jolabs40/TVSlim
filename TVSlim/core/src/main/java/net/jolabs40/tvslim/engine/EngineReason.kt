@@ -40,8 +40,20 @@ sealed interface EngineReason {
     /** The owners of the saved Wi-Fi networks could not be read, so the package might own one: refused all the same. */
     data object WifiOwnersUnreadable : EngineReason
 
-    /** A stock home screen kept because the setup wizard stays enabled: its recovery screen would take over home. */
+    /**
+     * A stock home screen kept, or enabled again, because the setup wizard stays enabled: its recovery screen would take
+     * over home.
+     */
     data object SetupWizardKept : EngineReason
+
+    /** The setup wizard is not disabled before the TV has finished its first setup. */
+    data object SetupNotComplete : EngineReason
+
+    /**
+     * The setup wizard kept because the home screen does not open on it: it is only disabled when its recovery screen
+     * takes over home, once the stock home screens are off.
+     */
+    data object SetupWizardNotHome : EngineReason
 
     /** The app does not request this permission in its manifest, so there is nothing to grant. */
     data class PermissionNotRequested(val packageName: String, val permission: String) : EngineReason

@@ -18,6 +18,8 @@ fun EngineReason.phrase(context: Context): String = when (this) {
     EngineReason.OwnsWifiNetwork -> context.getString(R.string.engine_owns_wifi)
     EngineReason.WifiOwnersUnreadable -> context.getString(R.string.engine_wifi_unreadable)
     EngineReason.SetupWizardKept -> context.getString(R.string.engine_setup_wizard_kept)
+    EngineReason.SetupNotComplete -> context.getString(R.string.engine_setup_not_complete)
+    EngineReason.SetupWizardNotHome -> context.getString(R.string.engine_setup_wizard_not_home)
     EngineReason.NoActivity -> context.getString(R.string.engine_no_activity)
     EngineReason.NotInstalledByUser -> context.getString(R.string.engine_not_user_installed)
     is EngineReason.Protected -> context.getString(R.string.engine_protected, protectionReason)
