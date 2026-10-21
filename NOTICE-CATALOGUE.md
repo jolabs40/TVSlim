@@ -41,6 +41,32 @@ An inventory TV Slim read, without changing anything, on a Philips Google TV TA1
 
 `org.droidtv.xtv`, `com.google.android.leanbacklauncher.partnercustomizer`, `com.hisense.tv.smartsense`, `com.vt.tv.smartsense`, `com.vt.tv.smartsense.ui`, `com.vt.tv.aiot`, `com.hisense.tv.hitvinput`, `com.vt.tv.tvcenter`, `com.vt.tv.input`, `com.vt.source.external`, `com.tcl.system.server`, `com.tcl.tcl_bt_rcu_service`, `com.tcl.settings`, `com.tcl.sourcemananger`, `com.tcl.tvpassthrough`, `com.tcl.keycustomfunctionservice`, `com.tcl.framework.custom`, `com.mediatek.tvinput`, `com.mediatek.tv.service`, `com.mediatek.autopair`, `com.mediatek.wwtv.tvcenter`, `com.mediatek.hotkey.dispatcher`, `com.mitv.livetv`, `com.mitv.overseaservice`, `com.mi.bluetooth`, `com.sony.dtv.sonysystemservice`, `com.sony.dtv.tvapi`, `com.xgimi.autokst`, `com.xgimi.windowsystem`, `com.xgimi.tvinput`, `com.droidlogic.keystone`, `com.realtek.dtv`, `com.realtek.tv.atv`. `org.droidtv.xtv` was an entry until then.
 
+### Second reading: v2.5.0
+
+Read again at commit [`9071ec8`](https://github.com/Gathin23/cleanyourtv/tree/9071ec8d2f41826778f6b4c7f5f42dadc22f5b22) (v2.5.0) on 21 October 2026: 147 lists from 49 brands, 81 of them new, read the same way. Confirmations were recounted on all 147 and now stand on 56 entries.
+
+#### Entries added (109)
+
+- Google and AOSP: `com.android.bips`, `com.android.bluetoothmidiservice`, `com.android.camera2`, `com.android.cameraextensions`, `com.android.egg`, `com.android.hotspot2.osulogin`, `org.chromium.webview_shell`.
+- Freebox (Free): `android.autoinstalls.config.sei`, `com.droidlogic.readlog`, `com.nes.dvb.playtest`, `com.utsmta.app`, `fr.freebox.fbxstats`, `net.oqee.launcher`.
+- Philips (TP Vision): `com.phorus.playfi.softap`, `org.droidtv.nettvapps`, `org.droidtv.sticker`, `tv.inscape.tvclient.inscapeacr`.
+- Sony: `com.sony.dtv.bravialifehack`, `com.sony.dtv.helpguidecontents`, `com.sony.dtv.indiametarecommendation`, `com.sony.dtv.irbrecommendation`, `com.sony.dtv.networkrecommendation`, `com.sony.dtv.osat.album`, `com.sony.dtv.osat.video`, `com.sony.dtv.recommendationservice`, `com.sony.dtv.smarthomesettings`, `com.sony.dtv.sonyshelf`, `com.sony.dtv.touchpad.tutorial`, `com.sony.dtv.watchtvrecommendation`, `com.sony.dtv.woprecommendation`, `com.sony.snei.video.hhvu`.
+- Vestel (Toshiba, JVC, Cecotec): `android.autoinstalls.config.vestel.coma`, `android.autoinstalls.config.vestel.cosmos`, `android.autoinstalls.config.vestel.medusa`, `com.mediatek.tv.freeviewplay`, `com.vestel.smartcenter`, `com.vestel.smartlogger`, `com.vestel.tv.speedup`, `com.vestel.vestelreporter`.
+- CVTE (Sharp, Vision, Challenger): `android.autoinstalls.config.hkc`, `android.autoinstalls.config.sharp`, `com.cvte.gaia.ad.service`, `com.cvte.industries`, `com.cvte.tv.pictorial`, `com.cvte.tv.steward`, `com.cvte.tvclean`, `com.cvte.wonder.cloud.service`.
+- SCBC (Thomson, Sanyo, Compac): `com.apps.channels`, `com.apps.networkspeed`, `com.apps.timeclock`, `com.apps.usbmediaplayer`.
+- Haier: `android.autoinstalls.config.haier.hanyang`, `com.haier.apps`, `com.haier.emanual`, `com.haier.oemtabprovider`, `com.haier.tvhousekeeper`, `com.haierubic.usmartdevice`, `it.hon.service`.
+- Skyworth and the sets it builds (OnePlus, Panasonic, Motorola): `android.autoinstalls.config.SW`, `android.autoinstalls.config.skyworth`, `com.airoha.ble.ota`, `com.smartdevice.acr.recommendation`, `com.smartdevice.common.demonow`, `com.smartdevice.dailymanage`, `com.smartdevice.epopplayer`, `com.smartdevice.myapp`.
+- Other brands: `android.autoinstalls.config.hisense`, `android.autoinstalls.config.hisense.hayward`, `android.autoinstalls.config.hisense.laohushan`, `android.autoinstalls.config.sdmc`, `android.autoinstalls.config.tpv.device`, `co.sensara.tv.mitv`, `com.android.providers.calendar`, `com.jmgo.spider`, `com.mstar.android.tv.disclaimercustomization`, `com.opera.sdk.example`, `com.realtek.kara`, `com.realtek.karaoke.userguide`, `com.tcl.magiconnectfree`, `com.verizon.tv.ams`, `com.xgimi.datareporter`, `com.xgimi.ota.accessories`, `com.xgimi.screensaver`, `com.xgimi.upgrade`, `tv.alphonso.alphonso_eula`.
+- Preinstalled streaming: `com.boosteroidtv.streaming`, `com.canal.android.canal`, `com.hbo.hbonow`, `com.mgmedia.androidApp`, `com.nextinteractive.rmcbfmplay.tv.free`, `com.pandora.android.atv`, `com.spotify.tv.android`, `fr.francetv.pluzz`, `fr.francetv.zouzous`, `fr.free.aktu`, `fr.freebox.disneypluslauncher`, `fr.m6.m6replay.free`, `fr.tf1.mytf1.free`, `fr.tfou.max`, `org.droidtv.nettvapp1984`, `org.droidtv.nettvapp20004412`, `org.droidtv.nettvapp3073`, `org.droidtv.nettvapp4649`, `org.droidtv.nettvapp4771`, `org.droidtv.nettvapp5225`, `org.droidtv.nettvapp5251`, `org.droidtv.nettvapp5527`, `tv.arte.plus7`, `tv.pluto.android`.
+
+#### Entries whose category, risk, side effect or confirmations changed (12)
+
+`com.tcl.initsetup`, `com.tcl.factory.view`, `com.mediatek.android.leanbacklauncher.partnercustomizer`, `fusion.android.tv.demo`, `com.realtek.leanbacklauncher.partnercustomizer`, `com.phorus.playfi.tv`, `com.tcl.browser`, `tv.wuaki.apptv`, `com.google.android.apps.mediashell`, `com.xiaomi.mitv.tvmanager`, `org.droidtv.dlna`, `com.google.android.tvrecommendations`.
+
+#### Protected packages (27)
+
+`org.droidtv.eum`, `net.oqee.androidtv`, `org.dtvkit.inputsource`, `fr.freebox.fbxdtvkit`, `com.nes.dtvkitdatabackup`, `com.nes.blerc`, `fr.freebox.bleirlearner`, `com.nes.tvglobalkeyhandler`, `com.nes.freeboxburnkey`, `fr.freebox.fbx8am.externalauth`, `fr.freebox.fbxservices`, `fr.freebox.fbx8lc.canalsubscriptionservice`, `fr.freebox.fbx8lc.fbxcustomization`, `fr.freebox.fbxshortcutsettings`, `org.droidtv.fastip`, `org.droidtv.ambihuecommon`, `org.droidtv.settings`, `org.droidtv.contentexplorer`, `org.droidtv.exoplayerservice`, `org.droidtv.usbbreakin`, `com.mediatek.backgrounddetection`, `com.vestel.tv.service`, `com.vestel.tv.keycontroller`, `com.vestel.tv.backlight`, `com.cvte.hotkey.dispatcher`, `com.cvte.tv.globalui`, `com.gretzky.GlobalKey`. `org.droidtv.eum` was an entry until then.
+
 ### Licence
 
 cleanyourtv is published under the MIT License:
