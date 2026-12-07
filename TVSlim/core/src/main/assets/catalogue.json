@@ -689,7 +689,8 @@
     { "paquet": "com.vestel.tv.backlight", "raison": "Backlight control (Vestel)." },
     { "paquet": "com.cvte.hotkey.dispatcher", "raison": "Remote hotkeys (CVTE)." },
     { "paquet": "com.cvte.tv.globalui", "raison": "Source menu (CVTE)." },
-    { "paquet": "com.gretzky.GlobalKey", "raison": "App buttons of the onn remote." }
+    { "paquet": "com.gretzky.GlobalKey", "raison": "App buttons of the onn remote." },
+    { "paquet": "com.onn.bluetoothconnect", "raison": "Bluetooth pairing of the onn remote." }
   ],
   "launchers": [
     {

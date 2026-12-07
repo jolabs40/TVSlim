@@ -679,7 +679,8 @@
     "com.vestel.tv.backlight": "Rétroéclairage (Vestel).",
     "com.cvte.hotkey.dispatcher": "Touches rapides de la télécommande (CVTE).",
     "com.cvte.tv.globalui": "Menu des sources (CVTE).",
-    "com.gretzky.GlobalKey": "Touches d'applications de la télécommande onn."
+    "com.gretzky.GlobalKey": "Touches d'applications de la télécommande onn.",
+    "com.onn.bluetoothconnect": "Appairage Bluetooth de la télécommande onn."
   },
   "launchers": {
     "net.jolabs40.startlight": {

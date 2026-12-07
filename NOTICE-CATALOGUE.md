@@ -16,6 +16,10 @@ An inventory TV Slim read, without changing anything, on a Philips Google TV TA1
 - The package list of Universal Android Debloater Next Generation (GPL-3.0): facts only.
 - The skinny-bravia and ironshadow repositories, which carry no licence: facts only.
 
+## onn
+
+The inventory sent in [issue 1](https://github.com/jolabs40/TVSlim/issues/1), read on an onn 4K Streaming Device (Android 14): `com.onn.bluetoothconnect` is protected.
+
 ## cleanyourtv
 
 [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), read at commit [`e247666`](https://github.com/Gathin23/cleanyourtv/tree/e2476661c4700d4ac996f885b663b160f66e38e4) on 20 October 2026: the 66 lists in `examples/<model>/debloat.txt`, one per model, from 25 brands. A line counts as disabled on that model; a commented line, or a warning in the list's header, as kept.
