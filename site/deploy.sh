@@ -48,7 +48,8 @@ if [ -z "$URLS" ]; then
 fi
 LIST=$(printf '%s\n' "$URLS" | sed 's/.*/"&"/' | paste -sd, -)
 BODY="{\"host\":\"tvslim.app\",\"key\":\"$INDEXNOW_KEY\",\"keyLocation\":\"$SITE/$INDEXNOW_KEY.txt\",\"urlList\":[$LIST]}"
-CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST 'https://api.indexnow.org/indexnow' \
-  -H 'Content-Type: application/json; charset=utf-8' -d "$BODY") || CODE='échec'
+# Through stdin: a thousand URLs overflow the Windows command line.
+CODE=$(printf '%s' "$BODY" | curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST 'https://api.indexnow.org/indexnow' \
+  -H 'Content-Type: application/json; charset=utf-8' --data-binary @-) || CODE='échec'
 # 200 or 202 means received. A failure here does not undo the publish.
 echo "IndexNow : $(printf '%s\n' "$URLS" | wc -l | tr -d ' ') page(s) signalée(s), réponse $CODE"
