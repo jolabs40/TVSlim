@@ -358,7 +358,10 @@ private fun describeEntry(entry: PackageEntry, catalog: Catalog, state: PackageS
     append("- `${entry.packageName}`, ${entry.name}")
     if (state != null) append(": ${state.name.lowercase()}")
     append(". Category ${catalog.categoryName(entry.category)}, risk ${entry.risk.name.lowercase()}.")
-    if (!entry.tested) append(" Not yet tried on a real TV.")
+    when {
+        entry.confirmed -> append(" Never tried by TV Slim; lists others published disable it on ${entry.confirmations} models.")
+        !entry.tested -> append(" Never tried by TV Slim.")
+    }
     append(" ${entry.description}")
     entry.sideEffect?.let { append(" If disabled: $it") }
 }
